@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Conway's Game of Life - 박준열</title>
+        <style>
+            :root {
+                --primary-color: #4a90e2;
+                --bg-dark: #2c3e50;
+                --cell-dead: #ecf0f1;
+                --cell-alive: #7f8c8d;
+            }
+
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                background-color: #f4f7f6;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 20px;
+            }
+
+            h1 { color: var(--bg-dark); margin-bottom: 10px; }
+
+            .controls {
+                margin-bottom: 20px;
+                background: white;
+                padding: 15px;
+                border-radius: 10px;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+
+            button {
+                padding: 8px 15px;
+                margin: 0 5px;
+                border: none;
+                border-radius: 5px;
+                background-color: var(--primary-color);
+                color: white;
+                font-weight: bold;
+                cursor: pointer;
+                transition: transform 0.1s, background 0.2s;
+            }
+
+            button:hover { background-color: #357abd; transform: scale(1.05); }
+            .btn-intro { background-color: #27ae60; }
+
+            #world-container {
+                line-height: 0;
+                background: white;
+                padding: 10px;
+                border: 5px solid var(--bg-dark);
+                border-radius: 8px;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            }
+
+            .cell {
+                display: inline-block;
+                border: 0.5px solid #ddd;
+                background-color: var(--cell-dead);
+                width: 15px;
+                height: 15px;
+                margin: 0;
+                box-sizing: border-box;
+                cursor: pointer;
+            }
+
+            .footer {
+                margin-top: 30px;
+                padding: 15px;
+                border-top: 2px dashed #bdc3c7;
+                color: #7f8c8d;
+                text-align: center;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Conway's Game of Life</h1>
+
+        <div class="controls">
+            <button class="btn-intro" onclick="showIntro();">Intro (JY)</button>
+            <button onclick="clearWorld();">Clear</button>
+            <button onclick="stopGame();">Stop</button>
+            <button onclick="NextGeneration();">Next Step</button>
+            <button onclick="startGame();">Start</button>
+        </div>
+
+        <div id="world-container">
+            <script>
+                const size = 20;
+                const arraySize = size * size;
+                const neighbor = [[-1,-1], [-1,0], [-1,1], [0,-1], [0,1], [1,-1], [1,0], [1,1]];
+                let curr = new Array(arraySize).fill(0);
+                let next = new Array(arraySize);
+                let myInterval = null;
+
+                for(let i=0; i<size; i++) {
+                    for (let j=0; j<size; j++) {
+                        let id = i * size + j;
+                        document.write(`<div class="cell" id="${id}" onclick="Toggle(this, ${id})"></div>`);
+                    }
+                    document.write("<br/>");
+                }
+
+                function Toggle(element, id) {
+                    const idx = parseInt(id);
+                    if (curr[idx] === 0) {
+                        curr[idx] = 1;
+                        element.style.backgroundColor = "var(--cell-alive)";
+                    } else {
+                        curr[idx] = 0;
+                        element.style.backgroundColor = "var(--cell-dead)";
+                    }
+                }
+
+                function showIntro() {
+                    stopGame();
+                    curr.fill(0);
+                    const namePattern = [
+                        43, 44, 45, 64, 84, 104, 124, 144, 143, 142, 122, // J
+                        47, 49, 67, 69, 87, 89, 108, 128, 148             // Y
+                    ];
+                    namePattern.forEach(idx => { if(idx < arraySize) curr[idx] = 1; });
+                    drawWorld();
+                }
+
+                function startGame() {
+                    if (myInterval) return;
+                    myInterval = setInterval(NextGeneration, 200);
+                }
+
+                function stopGame() {
+                    if (myInterval) {
+                        clearInterval(myInterval);
+                        myInterval = null;
+                    }
+                }
+
+                function nextState(id) {
+                    const i = Math.floor(id / size);
+                    const j = id % size;
+                    let count = 0;
+                    for (let k = 0; k < 8; k++) {
+                        const ii = i + neighbor[k][0];
+                        const jj = j + neighbor[k][1];
+                        if (ii >= 0 && ii < size && jj >= 0 && jj < size) {
+                            if (curr[ii * size + jj] === 1) count++;
+                        }
+                    }
+                    if (curr[id] === 1) return (count === 2 || count === 3) ? 1 : 0;
+                    return (count === 3) ? 1 : 0;
+                }
+
+                function NextGeneration() {
+                    for (let id = 0; id < arraySize; id++) next[id] = nextState(id);
+                    for (let id = 0; id < arraySize; id++) curr[id] = next[id];
+                    drawWorld();
+                }
+
+                
+                function drawWorld() {
+                    for (let id = 0; id < arraySize; id++) {
+                        const el = document.getElementById(String(id));
+                        if (el) {
+                            el.style.backgroundColor = curr[id] ? "var(--cell-alive)" : "var(--cell-dead)";
+                        }
+                    }
+                }
+
+                function clearWorld() {
+                    stopGame();
+                    curr.fill(0);
+                    drawWorld();
+                }
+            </script>
+        </div>
+
+        <div class="footer">
+            <p><strong>Created by:</strong> 20222302 박준열</p>
+            <p>Powered by JavaScript & Gemini AI</p>
+            <p>© 2026 Game of Life Project</p>
+        </div>
+    </body>
+</html>
